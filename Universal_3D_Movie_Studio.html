@@ -269,7 +269,7 @@ if(host){
   if(!v){vfxGroup.visible=false;vfxLight.intensity=0;return;}
   const color=vfxColors[v.type]||0x258cff,amount=Math.max(0,Math.min(100,+v.intensity||0))/100;
   vfxGroup.visible=amount>0;vfxAura.material.color.setHex(color);ringMat.color.setHex(color);groundMat.color.setHex(color);particleMat.color.setHex(color);vfxLight.color.setHex(color);
-  vfxAura.material.opacity=.08+amount*.25;ringMat.opacity=.25+amount*.7;groundMat.opacity=v.environmentImpact?.2+amount*.45:.08;particleMat.opacity=.2+amount*.75;vfxLight.intensity=amount*(v.environmentImpact?5:2);
+  vfxAura.material.opacity=.08+amount*.25;ringMat.opacity=.25+amount*.7;groundMat.opacity=v.environmentImpact ? 0.2+amount*0.45 : 0.08;particleMat.opacity=.2+amount*.75;vfxLight.intensity=amount*(v.environmentImpact?5:2);
  };
  syncVfxPreview();
  const controls={leftArm:arms.L,rightArm:arms.R,leftLeg:legs.L,rightLeg:legs.R,bodyTurn:rig};const defaults={leftArm:0,rightArm:0,leftLeg:0,rightLeg:0,bodyTurn:0};let playing=false,pose='idle',clock=new THREE.Clock();
