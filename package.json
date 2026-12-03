@@ -1,0 +1,12 @@
+{
+  "name": "universal-3d-movie-studio-replicate-adapter",
+  "version": "3.8.0",
+  "private": true,
+  "description": "Secure one-scene MiniMax Video-01 adapter for Universal 3D Movie Studio",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
