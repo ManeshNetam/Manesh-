@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080d19"><title>Universal 3D Movie Studio v3.4 AI Pipeline</title><style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#080d19;--panel:#101a2b;--line:#263650;--muted:#9eacc2;--text:#edf4ff;--blue:#4c9cff}
+body{margin:0;background:radial-gradient(circle at 20% 0%,#142440 0,transparent 38%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px clamp(14px,3vw,38px);border-bottom:1px solid var(--line);background:#080d19dd;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+h1{font-size:clamp(18px,3vw,28px);margin:3px 0;letter-spacing:1px}h1 span{color:#58a8ff}.eyebrow{font-size:10px;letter-spacing:3px;color:#8ea5c6}h2{font-size:18px;margin:0 0 10px}.muted{color:var(--muted);font-size:13px;line-height:1.5}.tiny{font-size:11px}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#saveStatus,.status{font-size:11px;color:#9eb5d4}
+main{max-width:1400px;margin:auto;padding:20px clamp(12px,3vw,36px) 40px}.projectbar{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:16px}.projectbar label{flex:1;min-width:170px}
+label{display:block;color:#c8d6eb;font-size:12px;margin:12px 0}input,select,textarea{display:block;width:100%;margin-top:6px;background:#0a1322;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit;min-width:0}textarea{resize:vertical;line-height:1.5}
+button,.filebtn{border:1px solid var(--line);border-radius:9px;padding:10px 13px;background:#14243b;color:var(--text);font:600 12px system-ui;cursor:pointer}button:hover,.filebtn:hover{border-color:#5aa7ff}.primary{background:linear-gradient(120deg,#1766c4,#3a91ff);border-color:#398cf0}.ghost{background:#101b2b}.block{width:100%;margin-top:10px}.filebtn{display:inline-flex;align-items:center;justify-content:center;position:relative;overflow:hidden;min-height:40px}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0}.filebtn.small{font-size:11px;padding:8px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 14px}.tab{white-space:nowrap;background:#0d1727}.tab.active{background:#1b4e85;border-color:#4c9cff}
+.panel{display:none}.panel.active{display:block}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:linear-gradient(145deg,#111d30,#0c1524);border:1px solid var(--line);border-radius:15px;padding:18px;min-width:0}
+.castform{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}.castform label:nth-child(3){grid-column:1/-1}.castform button{grid-column:1/-1}.castgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:18px}.cast-card{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#0a1322}.cast-card img{width:100%;height:145px;object-fit:cover;display:block}.cast-card div{padding:10px}.cast-card small{display:block;color:var(--muted);margin:4px 0 9px}.cast-card button{padding:6px 9px}
+.scene{display:grid;grid-template-columns:32px 1fr auto;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.scene-number{color:#66aaff;font-weight:800;padding-top:10px}.scene-actions{display:flex;flex-direction:column;gap:4px}.scene-actions button{padding:5px 8px}.scene input,.scene textarea{margin:0 0 6px}.scene small{color:var(--muted)}
+.stage-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(240px,.8fr);gap:16px}.stage-card{min-width:0}.stage-head{display:flex;justify-content:space-between;gap:10px;align-items:start}#stage{height:clamp(300px,48vw,570px);border:1px solid #314563;border-radius:12px;overflow:hidden;position:relative;background:radial-gradient(ellipse at 50% 30%,#233c60,#070d18 70%)}#stage canvas{display:block;width:100%;height:100%}.stage-fallback{padding:30px;color:#a9c6eb}.stage-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.stage-tools .filebtn{margin:0}.vfx-preview{height:260px;border:1px solid var(--line);border-radius:12px;background:radial-gradient(circle,#1c3b69,#07101e 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;overflow:hidden}.energy-orb{width:95px;height:95px;border-radius:50%;background:radial-gradient(circle,#fff 0,#7bc8ff 12%,#237bff 35%,#1a2d8a 58%,transparent 72%);box-shadow:0 0 35px #258cff,0 0 80px #235bff;animation:pulse 2s infinite alternate}@keyframes pulse{to{transform:scale(1.3);filter:hue-rotate(35deg)}}.vfx-preview span{font-size:11px;letter-spacing:3px;color:#b7d9ff}.check{display:flex;align-items:center;gap:8px}.check input{width:auto;margin:0}footer{text-align:center;padding:24px;color:#7185a3;font-size:11px;border-top:1px solid var(--line)}
+@media(max-width:800px){.grid2,.stage-layout{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.top-actions{width:100%}.castform{grid-template-columns:1fr}.castform label:nth-child(3),.castform button{grid-column:auto}#stage{height:380px}}
+
+.animation-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.timeline-card{grid-column:1/-1}
+.button-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.button-row button{flex:1;min-width:100px}
+.timeline-track{height:62px;position:relative;margin:14px 0;background:repeating-linear-gradient(90deg,#14243a 0,#14243a 9.7%,#263b58 10%,#263b58 10.2%);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.timeline-empty{position:absolute;inset:0;display:grid;place-items:center;color:#8195b3;font-size:12px}
+.key-dot{position:absolute;top:14px;transform:translateX(-50%);width:30px;height:30px;border-radius:50%;padding:0;background:#f2b84b;color:#1a2332;border:2px solid #fff;font-size:11px}
+.animation-grid input[type=range]{accent-color:#58a8ff}
+@media(max-width:800px){.animation-grid{grid-template-columns:1fr}.timeline-card{grid-column:auto}}
+
+
+/* v2.1 compact top controls */
+.top-actions{flex-wrap:nowrap}
+.top-upload{margin:0;white-space:nowrap}
+.settings-toggle{font-size:20px;line-height:1;min-width:42px;min-height:42px;padding:7px}
+.settings-drawer{margin:0 0 16px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#0d1727;box-shadow:0 12px 30px #0005}
+.settings-drawer[hidden]{display:none}
+.settings-heading{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.settings-heading .muted{margin:0}
+.drawer-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+@media(max-width:800px){
+ .top{align-items:center;flex-direction:row;gap:8px;padding:12px}
+ .top>div:first-child{min-width:0}
+ .top-actions{width:auto;gap:5px}
+ #saveStatus{display:none}
+ .top-upload,.top-actions button{font-size:11px;padding:9px 10px}
+ .settings-toggle{font-size:20px;min-width:38px}
+ h1{font-size:15px;letter-spacing:.3px}
+ .eyebrow{font-size:8px;letter-spacing:1.5px}
+}
+
+/* v2.2 character reference library and scene casting */
+.cast-card label{display:block;margin:5px 0 9px;font-size:11px}
+.cast-card input{padding:8px;font-size:12px}
+.cast-card .remove-cast{width:100%;margin-top:4px}
+.scene-cast-label{display:block;margin:7px 0;font-size:11px;color:#b8c9e2}
+.scene-cast-select{min-height:76px;padding:6px;font-size:12px}
+.scene.selected{background:#10223a;border-radius:9px;padding-left:8px;padding-right:8px}
+@media(max-width:520px){.castgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.cast-card img{height:125px}}
+
+/* v3.0 procedural 3D character rig */
+.rig-card{margin-top:16px}.character3d-stage{height:430px;max-height:65vh;min-height:300px;border:1px solid #314563;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#203b61,#070d18 75%);position:relative}.character3d-stage canvas{display:block;width:100%;height:100%}.rig-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 14px;margin-top:12px}.rig-controls label{margin:6px 0}.rig-controls input[type=range]{accent-color:#58a8ff;padding:0}.rig-controls output{float:right;color:#8ec4ff}.rig-controls select{padding:9px}.rig-card .button-row{margin-top:4px}@media(max-width:700px){.rig-controls{grid-template-columns:1fr 1fr}.character3d-stage{height:360px}}@media(max-width:420px){.rig-controls{grid-template-columns:1fr}}
+
+</style></head>
+<body>
+<header class="top"><div><div class="eyebrow">CREATIVE WORKSPACE</div><h1>UNIVERSAL <span>3D</span> MOVIE STUDIO</h1></div><div class="top-actions"><span id="saveStatus">Ready</span><label class="filebtn top-upload">⬆ Upload<input id="quickUpload" type="file" accept="image/*" multiple></label><button id="generateStory" class="primary">✦ Generate</button><button id="toggleSettings" class="ghost settings-toggle" aria-expanded="false" aria-controls="settingsDrawer">＋</button></div></header>
+<main>
+<div id="settingsDrawer" class="settings-drawer" hidden><div class="settings-heading"><b>＋ Settings</b><span class="muted">बाकी सेटिंग यहाँ मिलेंगी</span></div><section class="projectbar"><label>Project title<input id="projectTitle" value="My First Movie"></label><label>Genre<select id="genre"><option>Action</option><option>Fantasy</option><option>Science Fiction</option><option>Drama</option><option>Horror</option><option>Adventure</option><option>Romance</option><option>Thriller</option><option>Comedy</option><option>Documentary</option></select></label><label class="filebtn">Import project<input id="importProject" type="file" accept="application/json"></label></section>
+<nav class="tabs"><button class="tab active" data-tab="storyPanel">Story & Scenes</button><button class="tab" data-tab="castPanel">Characters</button><button class="tab" data-tab="cameraPanel">Camera</button><button class="tab" data-tab="vfxPanel">VFX Studio</button><button class="tab" data-tab="aiPanel">✦ AI Director</button></nav><div class="drawer-actions"><button id="newProject" class="ghost">New Project</button><button id="exportProject" class="ghost">Export Project</button></div></div>
+<section id="storyPanel" class="panel active">
+<div class="grid2"><div class="card"><h2>Complete Story</h2><p class="muted">अपनी पूरी कहानी लिखें। ऊपर Generate दबाने पर कहानी से शुरुआती Scene Breakdown बनेगा।</p><textarea id="fullStory" rows="9" placeholder="Write your complete movie story..."></textarea></div><div class="card"><h2>Scene Manager</h2><p class="muted">दृश्य जोड़ें, क्रम बदलें और हर दृश्य का विवरण लिखें।</p><button id="addScene" class="primary">＋ Add Scene</button><div id="scenes"></div></div></div>
+</section>
+<section id="castPanel" class="panel"><div class="card"><h2>Character Library</h2><p class="muted">ऊपर Upload से कई reference photos एक साथ जोड़ें। हर फोटो का नाम फाइल के नाम से लिया जाएगा; चाहें तो नीचे एक-एक पात्र का नाम और भूमिका भी दें।</p><form id="castForm" class="castform"><label>Character name<input id="characterName" required placeholder="e.g. NEXON"></label><label>Role<input id="characterRole" placeholder="Hero / Villain / Supporting"></label><label>Reference photo<input id="characterPhoto" type="file" accept="image/*" required></label><button class="primary">Add Character</button></form><div id="castGrid" class="castgrid"></div>
+<div class="card rig-card"><h2>Real-time 3D Character Preview</h2><p class="muted">यहाँ एक procedural humanoid 3D rig बनाया जाता है। यह uploaded photo को अपने-आप 3D में नहीं बदलता; photo reference और 3D preview अलग रहते हैं।</p><div id="character3dStage" class="character3d-stage"><div class="stage-fallback">3D Character loading… यदि 3D मॉडल न दिखे तो Internet चालू रखें।</div></div>
+<div class="rig-controls"><label>Selected pose<select id="rigPose"><option value="idle">Idle / Breathing</option><option value="walk">Walk</option><option value="run">Run</option><option value="punch">Punch</option><option value="kick">Kick</option><option value="jump">Jump</option><option value="fly">Fly / Hover</option></select></label><label>Left arm <output id="leftArmOut">0°</output><input id="leftArm" type="range" min="-120" max="120" value="0"></label><label>Right arm <output id="rightArmOut">0°</output><input id="rightArm" type="range" min="-120" max="120" value="0"></label><label>Left leg <output id="leftLegOut">0°</output><input id="leftLeg" type="range" min="-90" max="90" value="0"></label><label>Right leg <output id="rightLegOut">0°</output><input id="rightLeg" type="range" min="-90" max="90" value="0"></label><label>Body turn <output id="bodyTurnOut">0°</output><input id="bodyTurn" type="range" min="-180" max="180" value="0"></label></div><div class="button-row"><button id="resetRig" class="ghost">Reset Pose</button><button id="playRig" class="primary">▶ Play Pose</button><button id="stopRig" class="ghost">■ Stop</button></div><p id="rigStatus" class="muted">3D rig preview — procedural prototype</p></div>
+</div></section>
+<section id="cameraPanel" class="panel"><div class="grid2"><div class="card"><h2>Camera Controls</h2><label>Angle<select id="cameraAngle"><option>Low Angle</option><option>Eye Level</option><option>High Angle</option><option>Bird's Eye</option><option>Dutch Angle</option></select></label><label>Shot size<select id="shotSize"><option>Full Body Shot</option><option>Extreme Wide Shot</option><option>Wide Shot</option><option>Medium Shot</option><option>Close Up</option><option>Extreme Close Up</option></select></label><label>Movement<select id="cameraMovement"><option>Orbit</option><option>Dolly In</option><option>Dolly Out</option><option>Pan</option><option>Tilt</option><option>Tracking</option><option>Static</option></select></label><label>Speed <output id="cameraSpeedOut">100%</output><input id="cameraSpeed" type="range" min="10" max="200" value="100"></label><button id="applyCamera" class="primary">Apply to selected scene</button><p id="cameraSummary" class="muted"></p></div><div class="card"><h2>3D Preview Stage</h2><div id="stage" aria-label="Live 3D camera preview"><div class="stage-fallback">Live camera preview loading…</div></div><p class="muted">यहाँ वही 3D कैरेक्टर live दिखाई देगा। Camera Angle, Shot Size और Movement बदलकर Apply दबाएँ।</p></div></div></section>
+<section id="vfxPanel" class="panel"><div class="grid2"><div class="card"><h2>Visible VFX Presets</h2><label>Effect<select id="vfxType"><option>Cosmic Energy</option><option>Lightning</option><option>Fire</option><option>Smoke</option><option>Magic Aura</option><option>Energy Blast</option><option>Portal</option><option>Water</option><option>Wind</option><option>Explosion</option></select></label><label>Intensity <output id="intensityOut">80%</output><input id="intensity" type="range" min="0" max="100" value="80"></label><label>Duration <output id="durationOut">5 seconds</output><input id="duration" type="range" min="1" max="30" value="5"></label><label>Visibility<select id="visibility"><option>Extreme</option><option>High</option><option>Medium</option><option>Subtle</option></select></label><label class="check"><input id="environmentImpact" type="checkbox" checked> Environment Impact ON</label><button id="applyVfx" class="primary">Apply VFX to selected scene</button><p id="vfxSummary" class="muted"></p></div><div class="card"><h2>VFX Preview</h2><div class="vfx-preview"><div class="energy-orb"></div><span>ENERGY FIELD</span></div><p class="muted">VFX settings दृश्य के साथ सेव होंगे। वास्तविक rendered effect के लिए rendering engine जोड़ना बाकी है।</p></div></div></section>
+<section id="aiPanel" class="panel">
+ <div class="card" style="margin-bottom:16px">
+  <h2>✦ Full AI Movie Generation</h2>
+  <p class="muted">यह AI production pipeline है। वास्तविक AI story/video/voice generation चलाने के लिए compatible AI backend और उसके provider credentials server पर configure करने होंगे। इस HTML में कोई नकली AI generation नहीं दिखाई जाएगी।</p>
+  <div class="status" id="aiStatus">● AI Engine: Not connected — backend required</div>
+  <label>AI Backend URL<input id="aiBackendUrl" type="url" placeholder="https://your-secure-backend.example"></label>
+  <div class="button-row"><button id="testAiConnection" class="ghost">Test Connection</button><button id="runAiMovie" class="primary">✦ Generate AI Movie</button></div>
+  <p class="muted tiny">Security: अपनी API key इस HTML या सार्वजनिक URL में न डालें। उसे backend/server environment में रखें।</p>
+ </div>
+ <div class="grid2">
+  <div class="card"><h2>AI Production Pipeline</h2><ol class="muted"><li>Story understanding & screenplay</li><li>Scene breakdown & continuity</li><li>Character identity/reference guidance</li><li>Dialogue, voice & lip-sync instructions</li><li>Camera, animation & VFX direction</li><li>Per-scene video generation</li><li>Audio mix, edit & final movie render</li></ol><p class="muted tiny">ये backend को भेजे जाने वाले production stages हैं; प्रत्येक stage का वास्तविक output backend/provider पर निर्भर करेगा।</p></div>
+  <div class="card"><h2>Production Package</h2><p class="muted">बिना AI backend के भी मौजूदा कहानी, scenes, characters, camera और VFX settings को provider-ready prompt package में export कर सकते हैं। यह video render नहीं है।</p><button id="exportAiPackage" class="primary block">Export AI Production Package</button><button id="copyAiPrompt" class="ghost block">Copy Selected Scene Prompt</button><p id="aiPackageStatus" class="muted"></p></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h2>AI Job Result</h2><pre id="aiResult" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#081321;padding:12px;border-radius:9px;color:#cfe2ff;min-height:70px">AI job has not been submitted.</pre></div>
+</section>
+</main><footer>Universal 3D Movie Studio v3.4 · Manual 3D + AI Backend Integration · Local project storage</footer>
+<script>
+const $=id=>document.getElementById(id);let scenes=[],cast=[],selectedScene=0;
+const defaults={angle:"Low Angle",shot:"Full Body Shot",movement:"Orbit",speed:100,vfx:"Cosmic Energy",intensity:80,duration:5,visibility:"Extreme",environmentImpact:true};
+function currentCamera(){return {angle:$("cameraAngle")?.value||defaults.angle,shot:$("shotSize")?.value||defaults.shot,movement:$("cameraMovement")?.value||defaults.movement,speed:+($("cameraSpeed")?.value||defaults.speed)}}
+function ensureSceneCameras(){let changed=false;scenes.forEach(s=>{if(!s.camera){s.camera=currentCamera();changed=true}});if(changed)persist();}
+function collect(){return {version:"0.3",title:$("projectTitle").value,genre:$("genre").value,story:$("fullStory").value,scenes,cast,defaults,aiBackendUrl:$("aiBackendUrl")?.value||""};}
+function persist(){try{localStorage.setItem("universal3d-project",JSON.stringify(collect()));$("saveStatus").textContent="Saved locally • "+new Date().toLocaleTimeString()}catch(e){$("saveStatus").textContent="Storage full — export project"}}
+function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderScenes(){
+ ensureSceneCameras();
+ const root=$("scenes");root.innerHTML="";
+ scenes.forEach((s,i)=>{
+  if(!Array.isArray(s.characterIds))s.characterIds=[];
+  const options=cast.map(c=>`<option value="${esc(c.id||c.name)}" ${s.characterIds.includes(c.id||c.name)?"selected":""}>${esc(c.name||"Unnamed")}${c.role?" — "+esc(c.role):""}</option>`).join("");
+  const el=document.createElement("article");el.className="scene"+(i===selectedScene?" selected":"");
+  el.innerHTML=`<div class="scene-number">${String(i+1).padStart(2,"0")}</div><div><input aria-label="Scene title" value="${esc(s.title)}" placeholder="Scene title"><textarea rows="3" placeholder="Action, dialogue, location and continuity...">${esc(s.description)}</textarea><label class="scene-cast-label">इस Scene में Characters चुनें <select class="scene-cast-select" multiple size="3" aria-label="Characters in this scene">${options}</select></label><small class="muted">${s.camera?`Camera: ${esc(s.camera.angle)} / ${esc(s.camera.shot)} / ${esc(s.camera.movement)}`:"Camera not set"} ${s.vfx?" • VFX configured":""}</small></div><div class="scene-actions"><button data-up="${i}" aria-label="Move up">↑</button><button data-down="${i}" aria-label="Move down">↓</button><button data-delete="${i}" aria-label="Delete">✕</button></div>`;
+  const [title,desc]=el.querySelectorAll("input,textarea");title.oninput=()=>{s.title=title.value;persist()};desc.oninput=()=>{s.description=desc.value;persist()};
+  el.querySelector(".scene-cast-select").onchange=e=>{s.characterIds=[...e.target.selectedOptions].map(o=>o.value);persist()};
+  el.onclick=e=>{if(e.target.closest("button")||e.target.closest("select"))return;selectedScene=i;document.querySelectorAll(".scene").forEach(x=>x.classList.remove("selected"));el.classList.add("selected")};root.append(el)
+ });
+ root.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>move(+b.dataset.up,-1));root.querySelectorAll("[data-down]").forEach(b=>b.onclick=()=>move(+b.dataset.down,1));root.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>{scenes.splice(+b.dataset.delete,1);selectedScene=Math.max(0,Math.min(selectedScene,scenes.length-1));renderScenes();persist()});
+}
+function move(i,d){const j=i+d;if(j<0||j>=scenes.length)return;[scenes[i],scenes[j]]=[scenes[j],scenes[i]];selectedScene=j;renderScenes();persist()}
+$("addScene").onclick=()=>{scenes.push({title:`Scene ${scenes.length+1}`,description:"",camera:currentCamera(),vfx:null,characterIds:[]});selectedScene=scenes.length-1;renderScenes();persist()};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab,.panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active")});
+$("castForm").onsubmit=async e=>{e.preventDefault();const file=$("characterPhoto").files[0];if(!file)return;if(!file.type.startsWith("image/"))return alert("Please select an image.");const photo=await readFile(file);cast.push({id:"char-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),name:$("characterName").value,role:$("characterRole").value,photo});e.target.reset();renderCast();renderScenes();persist()};
+function renderCast(){
+ const root=$("castGrid");root.innerHTML="";
+ cast.forEach((c,i)=>{
+  if(!c.id)c.id="char-"+i+"-"+String(c.name||"character").toLowerCase().replace(/[^a-z0-9]+/g,"-");
+  const card=document.createElement("article");card.className="cast-card";
+  const img=document.createElement("img");img.src=c.photo;img.alt=c.name||"Character reference";
+  const info=document.createElement("div");
+  info.innerHTML=`<label>नाम<input class="cast-name" value="${esc(c.name||"")}" placeholder="Character name"></label><label>भूमिका<input class="cast-role" value="${esc(c.role||"")}" placeholder="Hero / Villain / Supporting"></label><button type="button" class="remove-cast">Remove Character</button>`;
+  info.querySelector(".cast-name").oninput=e=>{c.name=e.target.value;img.alt=c.name;renderScenes();persist()};
+  info.querySelector(".cast-role").oninput=e=>{c.role=e.target.value;renderScenes();persist()};
+  info.querySelector(".remove-cast").onclick=()=>{const id=c.id;cast.splice(i,1);scenes.forEach(s=>s.characterIds=(s.characterIds||[]).filter(x=>x!==id));renderCast();renderScenes();persist()};
+  card.append(img,info);root.append(card)
+ })
+}
+function readFile(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}
+["projectTitle","genre","fullStory"].forEach(id=>$(id).addEventListener("input",persist));
+$("cameraSpeed").oninput=()=>{$("cameraSpeedOut").textContent=$("cameraSpeed").value+"%"};$("intensity").oninput=()=>{$("intensityOut").textContent=$("intensity").value+"%"};$("duration").oninput=()=>{$("durationOut").textContent=$("duration").value+" seconds"};
+$("applyCamera").onclick=()=>{const camera=currentCamera();if(!scenes.length){scenes.push({title:"Scene 1",description:"",camera:camera,vfx:null,characterIds:[]});selectedScene=0;}if(!scenes[selectedScene])selectedScene=0;scenes[selectedScene].camera=camera;$("cameraSummary").textContent=`Applied: ${camera.angle} • ${camera.shot} • ${camera.movement} • ${camera.speed}%`;renderScenes();persist()};
+$("applyVfx").onclick=()=>{const vfx={type:$("vfxType").value,intensity:+$("intensity").value,duration:+$("duration").value,visibility:$("visibility").value,environmentImpact:$("environmentImpact").checked};if(!scenes.length){scenes.push({title:"Scene 1",description:"",camera:currentCamera(),vfx:null,characterIds:[]});selectedScene=0;}if(!scenes[selectedScene])selectedScene=0;scenes[selectedScene].vfx=vfx;$("vfxSummary").textContent=`Applied: ${vfx.type} • ${vfx.intensity}% • ${vfx.duration}s • ${vfx.visibility} • Environment Impact ${vfx.environmentImpact?"ON":"OFF"}`;renderScenes();persist()};
+$("exportProject").onclick=()=>{const blob=new Blob([JSON.stringify(collect(),null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="universal-3d-movie-project.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$("importProject").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());$("projectTitle").value=d.title||"Imported Movie";$("genre").value=d.genre||"Action";$("fullStory").value=d.story||"";scenes=Array.isArray(d.scenes)?d.scenes:[];cast=Array.isArray(d.cast)?d.cast:[];selectedScene=0;ensureSceneCameras();renderCast();renderScenes();persist();alert("Project imported.")}catch{alert("Could not read this project JSON.")}e.target.value=""};
+$("newProject").onclick=()=>{if(!confirm("Start a new project? Export your current project first if you want to keep it."))return;$("projectTitle").value="My First Movie";$("genre").value="Action";$("fullStory").value="";scenes=[];cast=[];selectedScene=0;renderScenes();renderCast();persist()};
+try{const d=JSON.parse(localStorage.getItem("universal3d-project")||"null");if(d){if($("aiBackendUrl"))$("aiBackendUrl").value=d.aiBackendUrl||"";$("projectTitle").value=d.title||"My First Movie";$("genre").value=d.genre||"Action";$("fullStory").value=d.story||"";scenes=Array.isArray(d.scenes)?d.scenes:[];cast=Array.isArray(d.cast)?d.cast:[];renderCast();renderScenes()}}catch(e){console.warn("Could not restore saved project",e)}persist();
+
+// AI production pipeline integration. A real generation service must be supplied by the user.
+function buildScenePrompt(scene,index){
+ const names=(scene.characterIds||[]).map(id=>cast.find(c=>(c.id||c.name)===id)?.name).filter(Boolean);
+ const camera=scene.camera||{angle:$('cameraAngle').value,shot:$('shotSize').value,movement:$('cameraMovement').value,speed:+$('cameraSpeed').value};
+ const vfx=scene.vfx||{type:$('vfxType').value,intensity:+$('intensity').value,duration:+$('duration').value,visibility:$('visibility').value,environmentImpact:$('environmentImpact').checked};
+ return `SCENE ${index+1}: ${scene.title||'Untitled'}\nGENRE: ${$('genre').value}\nACTION / STORY: ${scene.description||''}\nCHARACTERS: ${names.join(', ')||'Use story context; cast not assigned'}\nCAMERA: ${camera.angle}, ${camera.shot}, ${camera.movement}, speed ${camera.speed}%\nVFX: ${vfx.type}, intensity ${vfx.intensity}%, duration ${vfx.duration}s, visibility ${vfx.visibility}, environment impact ${vfx.environmentImpact?'ON':'OFF'}\nCONTINUITY: Preserve character identity, costume, props, geography, screen direction and action cause/effect. No teleporting or unexplained cuts.\nOUTPUT: Create one coherent cinematic scene; specify duration, shot plan, sound, dialogue and transitions.`;
+}
+function buildAiPackage(){return {studio:'Universal 3D Movie Studio',packageVersion:'1.0',project:collect(),pipeline:['screenplay','scene_breakdown','character_consistency','dialogue_voice_lipsync','camera_animation_vfx','per_scene_video_generation','edit_audio_mix_final_render'],scenePrompts:scenes.map((sc,i)=>({scene:i+1,title:sc.title,prompt:buildScenePrompt(sc,i)})),notice:'This is a production brief, not generated video. A compatible AI backend/provider is required for actual AI generation.'};}
+function downloadJson(obj,name){const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1200)}
+$('exportAiPackage').onclick=()=>{if(!$('fullStory').value.trim()){alert('पहले Complete Story लिखें।');return;}downloadJson(buildAiPackage(),'universal3d-ai-production-package.json');$('aiPackageStatus').textContent='AI production package exported. इसमें prompts और project data हैं, rendered video नहीं।'};
+$('copyAiPrompt').onclick=async()=>{if(!scenes.length){alert('पहले कम से कम एक Scene बनाएं।');return;}const prompt=buildScenePrompt(scenes[selectedScene]||scenes[0],selectedScene);try{await navigator.clipboard.writeText(prompt);$('aiPackageStatus').textContent='Selected scene prompt copied.';}catch(e){$('aiResult').textContent=prompt;$('aiPackageStatus').textContent='Clipboard unavailable; prompt is shown in AI Job Result.';}};
+function backendBase(){const u=$('aiBackendUrl').value.trim().replace(/\/$/,'');if(!u)throw new Error('पहले अपना secure AI backend URL दर्ज करें।');const parsed=new URL(u);if(!['https:','http:'].includes(parsed.protocol))throw new Error('Backend URL http/https होना चाहिए।');return u;}
+$('testAiConnection').onclick=async()=>{try{const base=backendBase();$('aiStatus').textContent='● Testing backend…';const res=await fetch(base+'/health',{method:'GET'});if(!res.ok)throw new Error('Health check returned HTTP '+res.status);const data=await res.json().catch(()=>({status:'reachable'}));$('aiStatus').textContent='● Backend reachable: '+(data.status||'OK');persist();}catch(e){$('aiStatus').textContent='● Not connected: '+e.message;$('aiResult').textContent='Connection failed. Backend must provide GET /health and allow this app origin (CORS).';}};
+$('runAiMovie').onclick=async()=>{try{if(!$('fullStory').value.trim())throw new Error('पहले पूरी कहानी लिखें।');const base=backendBase();const pkg=buildAiPackage();$('aiStatus').textContent='● Submitting AI movie job…';$('aiResult').textContent='Sending story, scenes, cast references metadata, camera and VFX instructions to backend…';const res=await fetch(base+'/api/movie/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pkg)});const data=await res.json().catch(()=>({message:'Backend returned a non-JSON response.'}));if(!res.ok)throw new Error(data.error||data.message||('HTTP '+res.status));$('aiResult').textContent=JSON.stringify(data,null,2);$('aiStatus').textContent='● AI job accepted by backend';if(Array.isArray(data.scenes)){scenes=data.scenes.map((x,i)=>({title:x.title||`Scene ${i+1}`,description:x.description||x.prompt||'',camera:x.camera||null,vfx:x.vfx||null,characterIds:x.characterIds||[]}));selectedScene=0;renderScenes();persist();} }catch(e){$('aiStatus').textContent='● AI generation not connected';$('aiResult').textContent=e.message+'\n\nActual AI movie generation needs a compatible backend at /api/movie/generate. This app does not contain a built-in video model or API credentials.';}};
+$('aiBackendUrl').addEventListener('change',persist);
+
+// Compact workspace controls: Upload and Generate stay visible; other controls live under +.
+const settingsButton=$("toggleSettings"), settingsDrawer=$("settingsDrawer");
+settingsButton.onclick=()=>{
+  const opening=settingsDrawer.hidden;
+  settingsDrawer.hidden=!opening;
+  settingsButton.setAttribute("aria-expanded",String(opening));
+  settingsButton.textContent=opening?"×":"＋";
+};
+$("quickUpload").onchange=async e=>{
+  const files=[...e.target.files].filter(f=>f.type.startsWith("image/"));
+  if(!files.length){e.target.value="";return;}
+  for(const file of files){
+    try{
+      const photo=await readFile(file);
+      const name=file.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim()||"Reference";
+      cast.push({id:"char-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),name,role:"Supporting",photo});
+    }catch(err){console.warn("Could not load image",file.name,err)}
+  }
+  renderCast();renderScenes();persist();
+  // Open the Characters section so the uploaded references are immediately visible.
+  document.querySelector('.tab[data-tab="castPanel"]').click();
+  e.target.value="";
+};
+$("generateStory").onclick=()=>{
+  const story=$("fullStory").value.trim();
+  if(!story){alert("पहले Complete Story में अपनी कहानी लिखें या पेस्ट करें।");$("fullStory").focus();return;}
+  if(scenes.length && !confirm("मौजूदा Scenes को नई कहानी के Scene Breakdown से बदलें?"))return;
+  let chunks=story.split(/\n\s*\n+/).map(x=>x.trim()).filter(Boolean);
+  if(chunks.length===1){
+    const sentences=chunks[0].match(/[^.!?।]+[.!?।]?/g)||[chunks[0]];
+    chunks=[];
+    for(let i=0;i<sentences.length;i+=2)chunks.push(sentences.slice(i,i+2).join(" ").trim());
+  }
+  scenes=chunks.map((description,i)=>({
+    title:`Scene ${String(i+1).padStart(2,"0")}`,
+    description,
+    camera:currentCamera(),
+    vfx:null,
+    characterIds:[]
+  }));
+  selectedScene=0;renderScenes();persist();
+  document.querySelector('.tab[data-tab="storyPanel"]').click();
+  alert(`${scenes.length} शुरुआती Scenes बनाए गए। इन्हें Scene Manager में जाँचकर संपादित करें।`);
+};
+
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" onerror="document.getElementById('character3dStage').innerHTML='<div style=\"padding:18px;color:white;background:#7f1d1d;border-radius:12px\">Three.js डाउनलोड नहीं हुआ। Internet चालू करके Reload करें। यदि फिर भी न खुले तो Chrome में JavaScript और WebGL चालू होना चाहिए।</div>'"></script>
+<script>
+// Three.js is loaded as a classic global script for Android file:// compatibility.
+const THREE = window.THREE;
+if (!THREE) {
+  const host = document.getElementById('character3dStage');
+  if (host) host.innerHTML = '<div style="padding:18px;color:#fff;background:#7f1d1d;border-radius:12px">3D engine load नहीं हुआ। Internet चालू करें और पेज Reload करें।</div>';
+  throw new Error('Three.js CDN failed to load');
+}
+
+const host=document.getElementById('character3dStage');
+if(host){
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x081323);
+ const camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(4.5,3.0,7.5);camera.lookAt(0,1.45,0);
+ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;host.innerHTML='';host.appendChild(renderer.domElement);
+ const stageHost=document.getElementById('stage');const camera2=new THREE.PerspectiveCamera(38,1,.1,100);camera2.position.set(4.5,3,7.5);camera2.lookAt(0,1.35,0);let stageRenderer=null;if(stageHost){stageRenderer=new THREE.WebGLRenderer({antialias:true,alpha:false});stageRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));stageRenderer.outputColorSpace=THREE.SRGBColorSpace;stageHost.innerHTML='';stageHost.appendChild(stageRenderer.domElement);}
+ scene.add(new THREE.HemisphereLight(0xbad8ff,0x263044,2));const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(4,7,5);key.castShadow=true;scene.add(key);const rim=new THREE.PointLight(0x328cff,28,12);rim.position.set(-3,3,-3);scene.add(rim);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0x101d30,roughness:.9}));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;floor.receiveShadow=true;scene.add(floor);const grid=new THREE.GridHelper(20,40,0x345174,0x1b2c43);grid.position.y=-.025;scene.add(grid);
+ const mat=new THREE.MeshStandardMaterial({color:0x3d8edb,roughness:.55,metalness:.12});const jointMat=new THREE.MeshStandardMaterial({color:0x9ccfff,roughness:.45});const dark=new THREE.MeshStandardMaterial({color:0x172c48,roughness:.7});
+ const rig=new THREE.Group();scene.add(rig);
+ function sphere(parent,name,pos,scale,material=mat){const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),material);m.name=name;m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;parent.add(m);return m}
+ function segment(parent,name,a,b,r,material=mat){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),16),material);m.name=name;m.position.copy(A.add(B).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.castShadow=true;parent.add(m);return m}
+ // torso/head and articulated pivot groups: simplified mannequin skeleton, not a scanned human.
+ const pelvis=new THREE.Group();pelvis.position.y=1.02;rig.add(pelvis);sphere(pelvis,'pelvis',[0,0,0],[.34,.22,.22],dark);
+ const torso=new THREE.Group();torso.position.y=.18;pelvis.add(torso);sphere(torso,'torso',[0,.38,0],[.43,.57,.25]);sphere(torso,'chest',[0,.68,0],[.48,.27,.26],mat);
+ sphere(torso,'neck',[0,.91,0],[.13,.16,.13],jointMat);sphere(torso,'head',[0,1.18,0],[.24,.31,.23],jointMat);sphere(torso,'hair',[0,1.39,-.025],[.245,.13,.235],dark);
+ const arms={},legs={};
+ for(const side of ['L','R']){const sign=side==='L'?-1:1;const shoulder=new THREE.Group();shoulder.position.set(sign*.48,.72,0);torso.add(shoulder);sphere(shoulder,side+' shoulder',[0,0,0],[.16,.16,.16],jointMat);segment(shoulder,side+' upper arm',[0,-.08,0],[0,-.52,0],.105);sphere(shoulder,side+' elbow',[0,-.54,0],[.115,.115,.115],jointMat);segment(shoulder,side+' forearm',[0,-.58,0],[0,-.98,.02],.085,dark);sphere(shoulder,side+' hand',[0,-1.05,.03],[.12,.14,.1],jointMat);arms[side]=shoulder;
+ const hip=new THREE.Group();hip.position.set(sign*.2,-.08,0);pelvis.add(hip);sphere(hip,side+' hip',[0,0,0],[.16,.17,.17],jointMat);segment(hip,side+' thigh',[0,-.08,0],[0,-.62,0],.14);sphere(hip,side+' knee',[0,-.65,0],[.14,.14,.14],jointMat);segment(hip,side+' shin',[0,-.7,0],[0,-1.22,0],.105,dark);sphere(hip,side+' foot',[0,-1.27,.13],[.13,.1,.25],jointMat);legs[side]=hip;}
+ const floorShadow=new THREE.Mesh(new THREE.CircleGeometry(.72,32),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35}));floorShadow.rotation.x=-Math.PI/2;floorShadow.position.y=.005;rig.add(floorShadow);
+ const controls={leftArm:arms.L,rightArm:arms.R,leftLeg:legs.L,rightLeg:legs.R,bodyTurn:rig};const defaults={leftArm:0,rightArm:0,leftLeg:0,rightLeg:0,bodyTurn:0};let playing=false,pose='idle',clock=new THREE.Clock();
+ function setVal(id,v){const el=document.getElementById(id);if(el){el.value=v;const out=document.getElementById(id+'Out');if(out)out.textContent=v+'°';}applyManual()}
+ function applyManual(){for(const [id,obj] of Object.entries(controls)){const el=document.getElementById(id);if(!el)continue;const v=THREE.MathUtils.degToRad(+el.value);if(id==='bodyTurn')obj.rotation.y=v;else obj.rotation.x=v;}}
+ for(const id of Object.keys(controls)){const el=document.getElementById(id);if(el)el.addEventListener('input',()=>{const out=document.getElementById(id+'Out');if(out)out.textContent=el.value+'°';playing=false;applyManual()})}
+ const poseSelect=document.getElementById('rigPose');if(poseSelect)poseSelect.onchange=()=>{pose=poseSelect.value;playing=true;document.getElementById('rigStatus').textContent='Preset preview: '+pose+' — animated procedural pose';};
+ document.getElementById('resetRig')?.addEventListener('click',()=>{playing=false;for(const id of Object.keys(defaults))setVal(id,defaults[id]);pose='idle';if(poseSelect)poseSelect.value='idle';rig.position.y=0;document.getElementById('rigStatus').textContent='Pose reset.'});
+ document.getElementById('playRig')?.addEventListener('click',()=>{playing=true;document.getElementById('rigStatus').textContent='Playing '+pose+' preview.'});document.getElementById('stopRig')?.addEventListener('click',()=>{playing=false;applyManual();document.getElementById('rigStatus').textContent='Animation preview stopped.'});
+ function resize(){const w=host.clientWidth,h=host.clientHeight;if(w>0&&h>0){renderer.setSize(w,h,false);camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix()}if(stageRenderer&&stageHost){const sw=stageHost.clientWidth,sh=stageHost.clientHeight;if(sw>0&&sh>0){stageRenderer.setSize(sw,sh,false);camera2.aspect=sw/Math.max(sh,1);camera2.updateProjectionMatrix()}}}if ('ResizeObserver' in window){const ro=new ResizeObserver(resize);ro.observe(host);if(stageHost)ro.observe(stageHost);}else window.addEventListener('resize', resize); resize();
+ let camApplied={angle:'Low Angle',shot:'Full Body Shot',movement:'Orbit',speed:100};let camStart=performance.now();
+ function applyCameraPreview(){const angle=document.getElementById('cameraAngle'),shot=document.getElementById('shotSize'),move=document.getElementById('cameraMovement'),speed=document.getElementById('cameraSpeed');camApplied={angle:angle?.value||'Eye Level',shot:shot?.value||'Full Body Shot',movement:move?.value||'Static',speed:+(speed?.value||100)};camStart=performance.now();setCameraPose(0)}
+ function setCameraPose(t){if(!camera2)return;let dist=7.5,targetY=1.35;if(camApplied.shot==='Extreme Wide Shot'){dist=13;targetY=1.25}else if(camApplied.shot==='Wide Shot'){dist=9.5;targetY=1.3}else if(camApplied.shot==='Medium Shot'){dist=5.2;targetY=1.65}else if(camApplied.shot==='Close Up'){dist=3.5;targetY=2.05}else if(camApplied.shot==='Extreme Close Up'){dist=2.35;targetY=2.25}let height=2.8;if(camApplied.angle==='Low Angle')height=1.45;else if(camApplied.angle==='High Angle')height=5.5;else if(camApplied.angle==="Bird's Eye")height=9;else if(camApplied.angle==='Eye Level')height=2.8;let x=dist*.48,z=dist*.88;const elapsed=t*(camApplied.speed/100);if(camApplied.movement==='Orbit'){x=Math.sin(elapsed*.45)*dist*.72;z=Math.cos(elapsed*.45)*dist*.72}else if(camApplied.movement==='Dolly In'){z=dist-Math.min(elapsed*.55,dist*.55)}else if(camApplied.movement==='Dolly Out'){z=dist+Math.min(elapsed*.4,dist)}else if(camApplied.movement==='Pan'){x=Math.sin(elapsed*.65)*dist*.22}else if(camApplied.movement==='Tracking'){x=Math.sin(elapsed*.7)*dist*.16;z=dist*.82}else if(camApplied.movement==='Static'){x=dist*.48;z=dist*.88}camera2.position.set(x,height,z);camera2.lookAt(0,targetY,0);camera2.rotation.z=camApplied.angle==='Dutch Angle'?.13:0;}
+ document.getElementById('applyCamera')?.addEventListener('click',applyCameraPreview);['cameraAngle','shotSize','cameraMovement','cameraSpeed'].forEach(id=>document.getElementById(id)?.addEventListener('change',applyCameraPreview));applyCameraPreview();
+ function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();if(playing){const wave=Math.sin(t*4);if(pose==='walk'||pose==='run'){arms.L.rotation.x=.55*wave;arms.R.rotation.x=-.55*wave;legs.L.rotation.x=-.55*wave;legs.R.rotation.x=.55*wave;rig.position.y=Math.abs(Math.sin(t*(pose==='run'?12:8)))*.045;}else if(pose==='punch'){arms.R.rotation.x=-1.5;arms.R.rotation.z=-.45+Math.sin(t*8)*.08;arms.L.rotation.x=-.2;rig.rotation.y=Math.sin(t*2)*.08;}else if(pose==='kick'){legs.R.rotation.x=-1.15+Math.sin(t*5)*.08;arms.L.rotation.x=-.4;arms.R.rotation.x=-.4;}else if(pose==='jump'){rig.position.y=.45+Math.abs(Math.sin(t*2))*.08;arms.L.rotation.z=.8;arms.R.rotation.z=-.8;legs.L.rotation.x=-.35;legs.R.rotation.x=-.35;}else if(pose==='fly'){rig.position.y=.5;arms.L.rotation.z=.8;arms.R.rotation.z=-.8;legs.L.rotation.x=.25;legs.R.rotation.x=.25;}else{rig.position.y=Math.sin(t*2)*.018;arms.L.rotation.x=Math.sin(t*1.7)*.025;arms.R.rotation.x=-Math.sin(t*1.7)*.025;}}
+ renderer.render(scene,camera);if(stageRenderer&&stageHost&&stageHost.clientWidth>0){setCameraPose((performance.now()-camStart)/1000);stageRenderer.render(scene,camera2)}}animate();
+}
+
+</script></body></html>
