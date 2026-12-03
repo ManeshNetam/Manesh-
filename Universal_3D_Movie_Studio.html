@@ -266,16 +266,20 @@ if(host){
  // Environment Impact preview: nearby trees and foliage react to the active energy field.
  const environmentGroup=new THREE.Group();scene.add(environmentGroup);
  const environmentTrees=[];
- const trunkMat=new THREE.MeshStandardMaterial({color:0x59442f,roughness:1});
- const leafMat=new THREE.MeshStandardMaterial({color:0x287a55,roughness:.8,emissive:0x071d12});
- for(let i=0;i<8;i++){
-  const a=(i/8)*Math.PI*2,rad=2.65+(i%2)*.35;
+ const trunkMat=new THREE.MeshStandardMaterial({color:0x59402b,roughness:1});
+ const leafMat=new THREE.MeshStandardMaterial({color:0x168b43,roughness:.78,emissive:0x123b16,emissiveIntensity:.35});
+ // Larger, closer, unmistakable green trees framing the character in the preview.
+ for(let i=0;i<6;i++){
+  const a=(i/6)*Math.PI*2,rad=2.05+(i%2)*.18;
   const pivot=new THREE.Group();pivot.position.set(Math.cos(a)*rad,0,Math.sin(a)*rad);environmentGroup.add(pivot);
-  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.055,.09,1.15,7),trunkMat);trunk.position.y=.57;trunk.castShadow=true;pivot.add(trunk);
-  for(let j=0;j<3;j++){
-   const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.34-j*.035,1),leafMat.clone());
-   crown.position.set((j-1)*.13,1.12+j*.17,0);crown.scale.set(1.05,.9,1);crown.castShadow=true;pivot.add(crown);
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.105,.16,1.75,9),trunkMat);trunk.position.y=.875;trunk.castShadow=true;pivot.add(trunk);
+  for(let j=0;j<5;j++){
+   const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.58-j*.035,1),leafMat.clone());
+   const a2=(j/5)*Math.PI*2;
+   crown.position.set(Math.cos(a2)*.28,1.75+(j%2)*.28,Math.sin(a2)*.28);
+   crown.scale.set(1.18,1.12,1.08);crown.castShadow=true;pivot.add(crown);
   }
+  const top=new THREE.Mesh(new THREE.IcosahedronGeometry(.62,1),leafMat.clone());top.position.y=2.35;top.scale.set(1.05,1.18,1.05);top.castShadow=true;pivot.add(top);
   environmentTrees.push({pivot,phase:i*.8,leaves:pivot.children.slice(1)});
  }
  const impactRingMat=new THREE.MeshBasicMaterial({color:0x58baff,transparent:true,opacity:.0,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
