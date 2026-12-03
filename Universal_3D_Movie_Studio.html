@@ -150,7 +150,27 @@ $('exportAiPackage').onclick=()=>{if(!$('fullStory').value.trim()){alert('पह
 $('copyAiPrompt').onclick=async()=>{if(!scenes.length){alert('पहले कम से कम एक Scene बनाएं।');return;}const prompt=buildScenePrompt(scenes[selectedScene]||scenes[0],selectedScene);try{await navigator.clipboard.writeText(prompt);$('aiPackageStatus').textContent='Selected scene prompt copied.';}catch(e){$('aiResult').textContent=prompt;$('aiPackageStatus').textContent='Clipboard unavailable; prompt is shown in AI Job Result.';}};
 function backendBase(){const u=$('aiBackendUrl').value.trim().replace(/\/$/,'');if(!u)throw new Error('पहले अपना secure AI backend URL दर्ज करें।');const parsed=new URL(u);if(!['https:','http:'].includes(parsed.protocol))throw new Error('Backend URL http/https होना चाहिए।');return u;}
 $('testAiConnection').onclick=async()=>{try{const base=backendBase();$('aiStatus').textContent='● Testing backend…';const res=await fetch(base+'/health',{method:'GET'});if(!res.ok)throw new Error('Health check returned HTTP '+res.status);const data=await res.json().catch(()=>({status:'reachable'}));$('aiStatus').textContent='● Backend reachable: '+(data.status||'OK');persist();}catch(e){$('aiStatus').textContent='● Not connected: '+e.message;$('aiResult').textContent='Connection failed. Backend must provide GET /health and allow this app origin (CORS).';}};
-$('runAiMovie').onclick=async()=>{try{if(!$('fullStory').value.trim())throw new Error('पहले पूरी कहानी लिखें।');const base=backendBase();const pkg=buildAiPackage();$('aiStatus').textContent='● Submitting AI movie job…';$('aiResult').textContent='Sending story, scenes, cast references metadata, camera and VFX instructions to backend…';const res=await fetch(base+'/api/movie/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pkg)});const data=await res.json().catch(()=>({message:'Backend returned a non-JSON response.'}));if(!res.ok)throw new Error(data.error||data.message||('HTTP '+res.status));$('aiResult').textContent=JSON.stringify(data,null,2);$('aiStatus').textContent='● AI job accepted by backend';if(Array.isArray(data.scenes)){scenes=data.scenes.map((x,i)=>({title:x.title||`Scene ${i+1}`,description:x.description||x.prompt||'',camera:x.camera||null,vfx:x.vfx||null,characterIds:x.characterIds||[]}));selectedScene=0;renderScenes();persist();} }catch(e){$('aiStatus').textContent='● AI generation not connected';$('aiResult').textContent=e.message+'\n\nActual AI movie generation needs a compatible backend at /api/movie/generate. This app does not contain a built-in video model or API credentials.';}};
+$('runAiMovie').onclick=async()=>{try{
+  if(!$('fullStory').value.trim())throw new Error('पहले पूरी कहानी लिखें।');
+  if(!scenes.length)throw new Error('पहले कहानी से कम से कम एक Scene बनाएं।');
+  const base=backendBase();
+  const scene=scenes[selectedScene]||scenes[0];
+  const prompt=buildScenePrompt(scene,selectedScene);
+  $('aiStatus').textContent='● Checking one-scene price…';
+  $('aiResult').textContent='पहले कीमत जाँची जा रही है। अभी कोई वीडियो job submit नहीं हुई है।';
+  const quoteRes=await fetch(base+'/api/movie/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'minimax/video-01',prompt})});
+  const quote=await quoteRes.json().catch(()=>({}));
+  if(!quoteRes.ok)throw new Error(quote.error||quote.message||('Quote HTTP '+quoteRes.status));
+  const price=quote.priceDisplay||('US$'+quote.priceUSD+' per output video');
+  $('aiResult').textContent='एक selected scene की अनुमानित कीमत: '+price+'\n\nअभी कोई paid job submit नहीं हुई है।';
+  if(!confirm('एक scene का अनुमानित खर्च: '+price+'\n\nक्या आप सच में एक paid video generation शुरू करना चाहते हैं?')){ $('aiStatus').textContent='● Cancelled — no job submitted'; return; }
+  $('aiStatus').textContent='● Submitting confirmed one-scene job…';
+  const res=await fetch(base+'/api/movie/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'minimax/video-01',prompt,confirmedPaidGeneration:true})});
+  const data=await res.json().catch(()=>({message:'Backend returned a non-JSON response.'}));
+  if(!res.ok)throw new Error(data.error||data.message||('HTTP '+res.status));
+  $('aiResult').textContent=JSON.stringify(data,null,2);
+  $('aiStatus').textContent='● One-scene AI job accepted by backend';
+}catch(e){$('aiStatus').textContent='● AI generation not connected';$('aiResult').textContent=e.message+'\n\nएक scene के लिए सुरक्षित backend जरूरी है।';}};
 $('aiBackendUrl').addEventListener('change',persist);
 
 // Compact workspace controls: Upload and Generate stay visible; other controls live under +.
