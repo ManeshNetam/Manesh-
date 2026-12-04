@@ -263,25 +263,30 @@ if(host){
  const vfxParticles=new THREE.Points(particleGeometry,particleMat);vfxGroup.add(vfxParticles);
  const vfxLight=new THREE.PointLight(0x258cff,0,8);vfxLight.position.set(0,2,0);scene.add(vfxLight);
  vfxGroup.visible=false;
- // Environment Impact preview: nearby trees and foliage react to the active energy field.
+ // Environment Impact preview: recognizable trees kept outside the character/camera orbit.
  const environmentGroup=new THREE.Group();scene.add(environmentGroup);
  const environmentTrees=[];
- const trunkMat=new THREE.MeshStandardMaterial({color:0x59402b,roughness:1});
- const leafMat=new THREE.MeshStandardMaterial({color:0x168b43,roughness:.78,emissive:0x123b16,emissiveIntensity:.35});
- // Larger, closer, unmistakable green trees framing the character in the preview.
- for(let i=0;i<6;i++){
-  const a=(i/6)*Math.PI*2,rad=2.05+(i%2)*.18;
-  const pivot=new THREE.Group();pivot.position.set(Math.cos(a)*rad,0,Math.sin(a)*rad);environmentGroup.add(pivot);
-  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.105,.16,1.75,9),trunkMat);trunk.position.y=.875;trunk.castShadow=true;pivot.add(trunk);
-  for(let j=0;j<5;j++){
-   const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.58-j*.035,1),leafMat.clone());
-   const a2=(j/5)*Math.PI*2;
-   crown.position.set(Math.cos(a2)*.28,1.75+(j%2)*.28,Math.sin(a2)*.28);
-   crown.scale.set(1.18,1.12,1.08);crown.castShadow=true;pivot.add(crown);
+ const trunkMat=new THREE.MeshStandardMaterial({color:0x654326,roughness:1});
+ const branchMat=new THREE.MeshStandardMaterial({color:0x79502f,roughness:1});
+ const leafPalette=[0x287b32,0x38963a,0x4aa846];
+ const treeSpots=[[-4.8,0,-4.7],[-1.7,0,-6.3],[1.7,0,-6.3],[4.8,0,-4.7],[-6.5,0,1.2],[6.5,0,1.2]];
+ treeSpots.forEach((pos,i)=>{
+  const pivot=new THREE.Group();pivot.position.set(pos[0],0,pos[2]);environmentGroup.add(pivot);
+  const h=2.25+(i%2)*.25;
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.09,.15,h,9),trunkMat);trunk.position.y=h/2;trunk.castShadow=true;pivot.add(trunk);
+  const leaves=[];
+  for(let b=0;b<4;b++){
+   const a=b*Math.PI/2+.35,start=new THREE.Vector3(0,h*.62,0),end=new THREE.Vector3(Math.cos(a)*.62,h*.88,Math.sin(a)*.62);
+   const dir=new THREE.Vector3().subVectors(end,start);
+   const branch=new THREE.Mesh(new THREE.CylinderGeometry(.025,.05,dir.length(),6),branchMat);
+   branch.position.copy(start).add(end).multiplyScalar(.5);branch.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.clone().normalize());pivot.add(branch);
+   const cluster=new THREE.Mesh(new THREE.SphereGeometry(.42,12,10),new THREE.MeshStandardMaterial({color:leafPalette[(i+b)%3],roughness:.85,emissive:0x173f12,emissiveIntensity:.22}));
+   cluster.position.copy(end).add(new THREE.Vector3(0,.13,0));cluster.scale.set(1.35,.72,.92);cluster.castShadow=true;pivot.add(cluster);leaves.push(cluster);
   }
-  const top=new THREE.Mesh(new THREE.IcosahedronGeometry(.62,1),leafMat.clone());top.position.y=2.35;top.scale.set(1.05,1.18,1.05);top.castShadow=true;pivot.add(top);
-  environmentTrees.push({pivot,phase:i*.8,leaves:pivot.children.slice(1)});
- }
+  const crown=new THREE.Mesh(new THREE.SphereGeometry(.48,12,10),new THREE.MeshStandardMaterial({color:leafPalette[i%3],roughness:.85,emissive:0x173f12,emissiveIntensity:.22}));
+  crown.position.y=h+.28;crown.scale.set(1.25,.9,1.05);crown.castShadow=true;pivot.add(crown);leaves.push(crown);
+  environmentTrees.push({pivot,phase:i*.8,leaves});
+ });
  const impactRingMat=new THREE.MeshBasicMaterial({color:0x58baff,transparent:true,opacity:.0,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
  const impactRing=new THREE.Mesh(new THREE.RingGeometry(.9,1.08,72),impactRingMat);impactRing.rotation.x=-Math.PI/2;impactRing.position.y=.025;scene.add(impactRing);
  environmentGroup.visible=false;
